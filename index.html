@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102544">
+    <meta name="description" content="Открытая демо-панель Telegram-бота автомастерской «Разные колёса».">
+    <title>Панель демо-бота — Разные колёса</title>
+    <link rel="icon" href="assets/avatar.webp" type="image/webp">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Главная навигация">
+        <div class="brand-lockup">
+          <img class="brand-avatar" src="assets/avatar.webp" alt="Логотип автомастерской «Разные колёса»">
+          <div class="brand-copy"><strong>Разные колёса</strong><span>Панель демо-бота</span></div>
+        </div>
+        <div class="demo-chip"><span class="demo-dot" aria-hidden="true"></span>Открытая демонстрация</div>
+        <nav class="primary-nav" aria-label="Разделы панели">
+          <button class="nav-item is-active" type="button" data-page="overview"><span class="nav-icon" data-icon="overview"></span><span>Обзор</span></button>
+          <button class="nav-item" type="button" data-page="requests"><span class="nav-icon" data-icon="requests"></span><span>Заявки</span><span class="nav-count" data-count="requests">0</span></button>
+          <button class="nav-item" type="button" data-page="services"><span class="nav-icon" data-icon="services"></span><span>Услуги и цены</span></button>
+          <button class="nav-item" type="button" data-page="knowledge"><span class="nav-icon" data-icon="knowledge"></span><span>База знаний</span></button>
+          <button class="nav-item" type="button" data-page="assistant"><span class="nav-icon" data-icon="assistant"></span><span>ИИ-администратор</span></button>
+          <button class="nav-item" type="button" data-page="profile"><span class="nav-icon" data-icon="profile"></span><span>Профиль мастерской</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="sidebar-link" href="https://vk.ru/differentwheels" target="_blank" rel="noreferrer"><span class="nav-icon" data-icon="external"></span>Сообщество ВКонтакте</a>
+          <button class="sidebar-link" type="button" data-action="reset-demo"><span class="nav-icon" data-icon="reset"></span>Сбросить демо-данные</button>
+          <div class="sidebar-foot">Все изменения сохраняются<br>только в этом браузере.</div>
+        </div>
+      </aside>
+
+      <div class="mobile-scrim" data-action="close-menu" hidden></div>
+      <main class="main-area">
+        <header class="topbar">
+          <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" data-action="toggle-menu"><span></span><span></span><span></span></button>
+          <div class="breadcrumbs"><span>Разные колёса</span><span class="crumb-separator">/</span><strong id="crumb-title">Обзор</strong></div>
+          <div class="topbar-actions">
+            <span class="demo-label">DEMO</span>
+            <a class="top-link" href="https://vk.ru/differentwheels" target="_blank" rel="noreferrer" aria-label="Открыть сообщество ВКонтакте"><span data-icon="external"></span></a>
+            <button class="top-avatar-button" type="button" data-page="profile" aria-label="Профиль мастерской"><img src="assets/avatar.webp" alt=""></button>
+          </div>
+        </header>
+
+        <section class="page-wrap" id="page-content" tabindex="-1" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <dialog class="dialog" id="app-dialog" aria-labelledby="dialog-title"></dialog>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
