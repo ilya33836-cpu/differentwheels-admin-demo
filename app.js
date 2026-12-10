@@ -259,8 +259,8 @@ function dialogsPage() {
   }).join("");
 
   const messages = active ? active.messages.map(message => {
-    const kind = message.role === "assistant" ? "message-ai" : message.role === "user" ? "message-user" : "message-event";
-    const speaker = message.role === "assistant" ? "ИИ-администратор" : message.role === "user" ? active.name : "Событие";
+    const kind = message.role === "assistant" ? "message-ai" : message.role === "user" ? "message-user" : message.role === "operator" ? "message-operator" : "message-event";
+    const speaker = message.role === "assistant" ? "ИИ-администратор" : message.role === "user" ? active.name : message.role === "operator" ? "Сотрудник · от имени Telegram-бота" : "Событие";
     return `<div class="dialog-message ${kind}"><div class="dialog-bubble"><strong class="message-speaker">${speaker}</strong><p>${esc(message.text)}</p><time>${esc(message.time)}</time></div></div>`;
   }).join("") : `<div class="dialog-empty"><span class="dialog-empty-icon">${icon("dialogs")}</span><strong>Диалоги не найдены</strong><span>Измените запрос или выберите другой фильтр.</span></div>`;
 
@@ -273,6 +273,15 @@ function dialogsPage() {
     ? `<button class="icon-button dialog-complete" type="button" aria-label="Диалог уже завершён" title="Диалог уже завершён" disabled>${icon("check")}</button>`
     : `<button class="icon-button dialog-complete" type="button" data-action="complete-conversation" data-id="${esc(active.id)}" aria-label="Завершить диалог" title="Завершить диалог">${icon("check")}</button>`;
   const footer = !active ? "Выберите демо-диалог из списка" : active.status === "ai" ? "ИИ-администратор отвечает автоматически · демо" : active.status === "operator" ? "Диалог взят сотрудником · демо" : "Диалог завершён · демо";
+  const replyComposer = active?.status === "operator"
+    ? `<form class="dialog-reply-form" data-form="operator-reply" autocomplete="off">
+        <div class="dialog-reply-controls"><label class="sr-only" for="dialog-reply">Ответ клиенту от имени Telegram-бота</label>
+          <textarea id="dialog-reply" name="message" rows="2" maxlength="4000" placeholder="Напишите ответ клиенту…" aria-describedby="dialog-reply-note" required></textarea>
+          <button class="button" type="submit"><span class="button-icon">${icon("send")}</span>Отправить</button>
+        </div>
+        <p class="dialog-reply-note" id="dialog-reply-note">Ответ будет показан от имени Telegram-бота. В этой демо-панели он сохранится только в браузере и не отправится в Telegram.</p>
+      </form>`
+    : `<footer class="dialog-thread-footer"><span class="status-pulse${active?.status === "done" ? " is-done" : ""}"></span>${footer}</footer>`;
 
   return `<div class="dialogs-workspace${ui.mobileConversationOpen && active ? " mobile-thread-open" : ""}">
     <aside class="dialogs-inbox" aria-label="Список диалогов">
@@ -287,7 +296,7 @@ function dialogsPage() {
         <span class="conversation-avatar thread-avatar" aria-hidden="true">${esc(active.name.slice(0, 1).toLocaleUpperCase("ru"))}</span>
         <div class="dialog-contact"><strong>${esc(active.name)}</strong><span>${esc(active.channel)} · ${esc(active.phone)}</span></div>
         <div class="dialog-thread-actions">${action}${completeButton}</div>
-      </header><div class="dialog-messages" id="dialog-messages" role="log" aria-label="Сообщения в демо-диалоге">${messages}</div><footer class="dialog-thread-footer"><span class="status-pulse${active.status === "operator" ? " is-operator" : active.status === "done" ? " is-done" : ""}"></span>${footer}</footer>`
+      </header><div class="dialog-messages" id="dialog-messages" role="log" aria-label="Сообщения в демо-диалоге">${messages}</div>${replyComposer}`
       : `<div class="dialog-thread-empty">${messages}</div>`}
     </section>
   </div>`;
@@ -613,11 +622,26 @@ document.addEventListener("submit", event => {
     saveData(); render(); toast("Демо-график сохранён.");
   } else if (form.dataset.form === "chat") {
     sendDemoQuestion(values.get("message"));
+  } else if (form.dataset.form === "operator-reply") {
+    const conversation = data.conversations.find(item => item.id === ui.activeConversationId);
+    const message = String(values.get("message") || "").trim();
+    if (!conversation || conversation.status !== "operator") { toast("Чтобы ответить, сначала возьмите диалог.", true); return; }
+    if (!message) { toast("Напишите ответ клиенту.", true); form.querySelector("textarea")?.focus(); return; }
+    const time = clockNow();
+    conversation.messages.push({ role: "operator", text: message, time });
+    conversation.preview = message.replace(/\s+/g, " ").slice(0, 120);
+    conversation.time = time;
+    conversation.unread = false;
+    const saved = saveData();
+    render();
+    document.getElementById("dialog-messages")?.scrollTo({ top: 99999, behavior: "smooth" });
+    toast(saved ? "Демо-ответ добавлен от имени Telegram-бота." : "Ответ показан только до перезагрузки. В Telegram он не отправлен.", !saved);
   }
 });
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && ui.mobileMenu) { ui.mobileMenu = false; render(); }
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.target.id === "dialog-reply") { event.preventDefault(); event.target.closest("form").requestSubmit(); }
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && event.target.id === "chat-input") { event.preventDefault(); event.target.closest("form").requestSubmit(); }
 });
 
