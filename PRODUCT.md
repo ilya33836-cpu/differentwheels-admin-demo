@@ -28,7 +28,7 @@ The site is open to everyone and has no sign-in. Screens are exercised in a brow
 
 ## Capabilities and Constraints
 
-The requested sections are overview, requests, services and prices, knowledge base, AI assistant settings/test, and business settings. All controls should have a working demo action. GitHub Pages is static, so request examples are synthetic, no real customer conversations or personal data are loaded, and edits do not update the deployed Telegram bot. Any simulated AI response must be labeled as a demo.
+The requested sections are overview, conversations, requests, services and prices, knowledge base, AI assistant settings/test, and business settings. The conversations screen should use a two-pane inbox and transcript layout inspired by the supplied Lumi reference, with working local search, filters, conversation selection, operator handoff, and completion actions. All controls should have a working demo action. GitHub Pages is static, so conversations use synthetic names, test numbers, and messages; no real customer data is loaded, and edits do not update the deployed Telegram bot. Any simulated AI response must be labeled as a demo.
 
 ## Brand Commitments
 

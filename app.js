@@ -46,8 +46,38 @@ const initialKnowledge = [
   { id: "kb-services", title: "Основные направления", group: "Услуги", content: "ТО, диагностика двигателя и ходовой, подвеска, тормоза, двигатель и КПП, охлаждение, выхлоп, сварочные работы, заказ запчастей и сезонный шиномонтаж. Для ряда направлений цены в опубликованном прайсе отсутствуют.", source: "Профиль и прайс VK" },
 ];
 
+const initialConversations = [
+  {
+    id: "dlg-demo-1", name: "Алексей", phone: "+7 (900) 000-00-01 · демо", channel: "Telegram", status: "ai", unread: true, time: "14:07", preview: "А записаться можно?",
+    messages: [
+      { role: "assistant", text: "Здравствуйте! Подскажу услуги, опубликованные цены и адрес. Это демонстрационный диалог.", time: "14:05" },
+      { role: "user", text: "Сколько стоит поменять передние колодки на Kia Rio?", time: "14:06" },
+      { role: "assistant", text: "В прайсе указана замена колодок на одно колесо — 350 ₽. Для двух передних колёс работа обойдётся от 700 ₽. Стоимость деталей в карточке не указана.", time: "14:06" },
+      { role: "user", text: "А записаться можно?", time: "14:07" },
+      { role: "assistant", text: "Это пример ответа. Чтобы договориться о времени, свяжитесь с мастером по телефону +7 (910) 877-99-30.", time: "14:07" },
+    ],
+  },
+  {
+    id: "dlg-demo-2", name: "Ирина", phone: "+7 (900) 000-00-02 · демо", channel: "Telegram", status: "ai", unread: false, time: "13:42", preview: "До скольки вы работаете в воскресенье?",
+    messages: [
+      { role: "user", text: "До скольки вы работаете в воскресенье?", time: "13:41" },
+      { role: "assistant", text: "В опубликованных материалах есть разночтение: на обложке указаны выходные, а в отдельной публикации — работа ежедневно до 20:00. Пожалуйста, уточните график у мастера перед поездкой.", time: "13:42" },
+    ],
+  },
+  {
+    id: "dlg-demo-3", name: "Денис", phone: "+7 (900) 000-00-03 · демо", channel: "Telegram", status: "operator", unread: false, time: "12:18", preview: "Можно записаться на субботу?",
+    messages: [
+      { role: "user", text: "Нужно поменять ремень ГРМ на Hyundai Solaris. Сколько стоит?", time: "12:16" },
+      { role: "assistant", text: "В прайсе замена ремня ГРМ на иномарке указана от 4 500 ₽. Стоимость комплекта и дополнительных работ уточняется отдельно.", time: "12:17" },
+      { role: "user", text: "Можно записаться на субботу?", time: "12:18" },
+      { role: "system", text: "Диалог взят сотрудником — демо", time: "12:18" },
+    ],
+  },
+];
+
 const defaultData = () => ({
   requests: [],
+  conversations: structuredClone(initialConversations),
   services: structuredClone(initialServices),
   product: { id: "product-hubs", name: "Усиленные нерегулируемые ступицы Нива 4×4, 24 шлица", price: 10000 },
   knowledge: structuredClone(initialKnowledge),
@@ -71,9 +101,10 @@ const defaultData = () => ({
 });
 
 const data = loadData();
-const ui = { page: "overview", requestFilter: "all", requestSearch: "", serviceSearch: "", serviceCategory: "Все", knowledgeSearch: "", toastTimer: 0, mobileMenu: false };
+const ui = { page: "overview", requestFilter: "all", requestSearch: "", dialogFilter: "all", dialogSearch: "", activeConversationId: "dlg-demo-1", mobileConversationOpen: false, serviceSearch: "", serviceCategory: "Все", knowledgeSearch: "", toastTimer: 0, mobileMenu: false };
 const icons = {
   overview: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+  dialogs: '<svg viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2h10A3.5 3.5 0 0 1 21 5.5v7a3.5 3.5 0 0 1-3.5 3.5H10l-5 4v-4.8A3.5 3.5 0 0 1 4 12.5v-7Z"/><path d="M8 7h9M8 11h6"/></svg>',
   requests: '<svg viewBox="0 0 24 24"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>',
   services: '<svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M3 8.5v7L12 20l9-4.5v-7M12 13v7M8 6l9 4.5"/></svg>',
   knowledge: '<svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 5h12M9 8h7M9 12h7M5 19a2.5 2.5 0 0 1 2.5-2.5H20"/></svg>',
@@ -117,6 +148,7 @@ function navCount() { return data.requests.filter(item => item.status === "new")
 function metaFor(page) {
   return ({
     overview: ["Обзор", "Ключевая информация и быстрые действия для демонстрации бота."],
+    dialogs: ["Диалоги", "Примеры переписок клиентов с ИИ-администратором мастерской."],
     requests: ["Заявки", "Пробные обращения, чтобы показать, как мастер получает нужные сведения."],
     services: ["Услуги и цены", "Опубликованный прайс мастерской. Изменения ниже сохраняются только в вашем браузере."],
     knowledge: ["База знаний", "Факты из сообщества, на которые опирается демонстрационный ответчик."],
@@ -135,8 +167,11 @@ function render() {
     }
   });
   document.querySelector('[data-count="requests"]').textContent = navCount();
-  const templates = { overview: overviewPage, requests: requestsPage, services: servicesPage, knowledge: knowledgePage, assistant: assistantPage, profile: profilePage };
-  document.getElementById("page-content").innerHTML = `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${pageActions()}</div>${templates[ui.page]()}`;
+  document.querySelector('[data-count="dialogs"]').textContent = data.conversations.filter(item => item.unread && item.status !== "done").length;
+  const templates = { overview: overviewPage, dialogs: dialogsPage, requests: requestsPage, services: servicesPage, knowledge: knowledgePage, assistant: assistantPage, profile: profilePage };
+  const pageContent = document.getElementById("page-content");
+  pageContent.classList.toggle("page-wrap-dialogs", ui.page === "dialogs");
+  pageContent.innerHTML = `${ui.page === "dialogs" ? "" : `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${pageActions()}</div>`}${templates[ui.page]()}`;
   document.querySelector(".sidebar").classList.toggle("is-open", ui.mobileMenu);
   document.querySelector(".menu-toggle").setAttribute("aria-expanded", String(ui.mobileMenu));
   document.querySelector(".mobile-scrim").hidden = !ui.mobileMenu;
@@ -198,6 +233,64 @@ function overviewPage() {
         </section>
       </div>
     </div>`;
+}
+
+function dialogStatus(status) {
+  return ({ ai: ["ИИ отвечает", "conversation-status-ai"], operator: ["У сотрудника", "conversation-status-operator"], done: ["Завершён", "conversation-status-done"] })[status] || ["ИИ отвечает", "conversation-status-ai"];
+}
+
+function dialogsPage() {
+  const needle = norm(ui.dialogSearch);
+  const visible = data.conversations.filter(conversation => {
+    const searchable = norm([conversation.name, conversation.phone, conversation.preview, ...conversation.messages.map(message => message.text)].join(" "));
+    return (!needle || searchable.includes(needle)) && (ui.dialogFilter === "all" || conversation.status === ui.dialogFilter);
+  });
+  const active = visible.find(conversation => conversation.id === ui.activeConversationId) || visible[0];
+  const unreadCount = data.conversations.filter(conversation => conversation.unread && conversation.status !== "done").length;
+  const rows = visible.map(conversation => {
+    const [statusLabel, statusClass] = dialogStatus(conversation.status);
+    const selected = active?.id === conversation.id;
+    return `<li><button type="button" class="conversation-row${selected ? " is-selected" : ""}" data-action="select-conversation" data-id="${esc(conversation.id)}" aria-current="${selected ? "true" : "false"}">
+      <span class="conversation-avatar" aria-hidden="true">${esc(conversation.name.slice(0, 1).toLocaleUpperCase("ru"))}</span>
+      <span class="conversation-copy"><span class="conversation-topline"><strong>${esc(conversation.name)}</strong><time>${esc(conversation.time)}</time></span>
+      <span class="conversation-phone">${esc(conversation.phone)}</span><span class="conversation-preview">${esc(conversation.preview)}</span>
+      <span class="conversation-bottomline"><span class="conversation-channel">${esc(conversation.channel)} · демо</span><span class="conversation-status ${statusClass}">${statusLabel}</span></span></span>
+    </button></li>`;
+  }).join("");
+
+  const messages = active ? active.messages.map(message => {
+    const kind = message.role === "assistant" ? "message-ai" : message.role === "user" ? "message-user" : "message-event";
+    const speaker = message.role === "assistant" ? "ИИ-администратор" : message.role === "user" ? active.name : "Событие";
+    return `<div class="dialog-message ${kind}"><div class="dialog-bubble"><strong class="message-speaker">${speaker}</strong><p>${esc(message.text)}</p><time>${esc(message.time)}</time></div></div>`;
+  }).join("") : `<div class="dialog-empty"><span class="dialog-empty-icon">${icon("dialogs")}</span><strong>Диалоги не найдены</strong><span>Измените запрос или выберите другой фильтр.</span></div>`;
+
+  const action = !active ? "" : active.status === "ai"
+    ? `<button class="button button-secondary button-small" type="button" data-action="claim-conversation" data-id="${esc(active.id)}"><span class="button-icon">${icon("profile")}</span>Взять диалог</button>`
+    : active.status === "operator"
+      ? `<button class="button button-secondary button-small" type="button" data-action="return-conversation-to-ai" data-id="${esc(active.id)}">Передать ИИ</button>`
+      : `<button class="button button-secondary button-small" type="button" data-action="reopen-conversation" data-id="${esc(active.id)}">Возобновить</button>`;
+  const completeButton = !active || active.status === "done"
+    ? `<button class="icon-button dialog-complete" type="button" aria-label="Диалог уже завершён" title="Диалог уже завершён" disabled>${icon("check")}</button>`
+    : `<button class="icon-button dialog-complete" type="button" data-action="complete-conversation" data-id="${esc(active.id)}" aria-label="Завершить диалог" title="Завершить диалог">${icon("check")}</button>`;
+  const footer = !active ? "Выберите демо-диалог из списка" : active.status === "ai" ? "ИИ-администратор отвечает автоматически · демо" : active.status === "operator" ? "Диалог взят сотрудником · демо" : "Диалог завершён · демо";
+
+  return `<div class="dialogs-workspace${ui.mobileConversationOpen && active ? " mobile-thread-open" : ""}">
+    <aside class="dialogs-inbox" aria-label="Список диалогов">
+      <div class="dialogs-inbox-heading"><div><h2>Все диалоги</h2><span class="dialog-total">${data.conversations.length} в демо</span></div><span class="dialog-unread-count" aria-label="Непрочитанные демо-диалоги">${unreadCount}</span></div>
+      <label class="dialog-search-wrap">${icon("search")}<input class="dialog-search" type="search" placeholder="Имя или телефон" aria-label="Поиск по диалогам" data-search="dialogSearch" value="${esc(ui.dialogSearch)}"></label>
+      <div class="dialog-filters" role="group" aria-label="Фильтр диалогов">${[["all", "Все"], ["ai", "ИИ"], ["operator", "У сотрудника"]].map(([key, label]) => `<button type="button" class="dialog-filter${ui.dialogFilter === key ? " is-active" : ""}" data-action="dialog-filter" data-value="${key}" aria-pressed="${ui.dialogFilter === key}">${label}</button>`).join("")}</div>
+      <ul class="conversation-list" aria-label="Найденные диалоги">${rows || `<li class="dialog-list-empty">По этому запросу диалогов нет.</li>`}</ul>
+    </aside>
+    <section class="dialog-thread" aria-label="Переписка">
+      ${active ? `<header class="dialog-thread-header">
+        <button class="dialog-back" type="button" data-action="back-to-dialogs"><span aria-hidden="true">‹</span>Все диалоги</button>
+        <span class="conversation-avatar thread-avatar" aria-hidden="true">${esc(active.name.slice(0, 1).toLocaleUpperCase("ru"))}</span>
+        <div class="dialog-contact"><strong>${esc(active.name)}</strong><span>${esc(active.channel)} · ${esc(active.phone)}</span></div>
+        <div class="dialog-thread-actions">${action}${completeButton}</div>
+      </header><div class="dialog-messages" id="dialog-messages" role="log" aria-label="Сообщения в демо-диалоге">${messages}</div><footer class="dialog-thread-footer"><span class="status-pulse${active.status === "operator" ? " is-operator" : active.status === "done" ? " is-done" : ""}"></span>${footer}</footer>`
+      : `<div class="dialog-thread-empty">${messages}</div>`}
+    </section>
+  </div>`;
 }
 
 function emptyState(title, text, actionLabel, action) {
@@ -432,6 +525,20 @@ function sendDemoQuestion(text) {
 }
 function clockNow() { return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(new Date()); }
 
+function setConversationStatus(id, status, eventText, confirmation) {
+  const conversation = data.conversations.find(item => item.id === id);
+  if (!conversation) return;
+  const time = clockNow();
+  conversation.status = status;
+  conversation.unread = false;
+  conversation.time = time;
+  conversation.preview = eventText;
+  conversation.messages.push({ role: "system", text: `${eventText} · демо`, time });
+  saveData(); render();
+  document.getElementById("dialog-messages")?.scrollTo({ top: 99999, behavior: "smooth" });
+  toast(confirmation);
+}
+
 function exportData() {
   const file = new Blob([JSON.stringify({ ...data, exportDate: new Date().toISOString(), demoOnly: true }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(file); const link = document.createElement("a"); link.href = url; link.download = "raznye-kolesa-demo.json"; link.click(); URL.revokeObjectURL(url); toast("Демо-данные скачаны в JSON.");
@@ -439,13 +546,23 @@ function exportData() {
 
 document.addEventListener("click", event => {
   const pageButton = event.target.closest("[data-page]");
-  if (pageButton) { ui.page = pageButton.dataset.page; ui.mobileMenu = false; render(); document.getElementById("page-content").focus({ preventScroll: true }); window.scrollTo(0, 0); return; }
+  if (pageButton) { ui.page = pageButton.dataset.page; ui.mobileMenu = false; ui.mobileConversationOpen = false; render(); document.getElementById("page-content").focus({ preventScroll: true }); window.scrollTo(0, 0); return; }
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const { action, id, value } = button.dataset;
   if (action === "toggle-menu") { ui.mobileMenu = !ui.mobileMenu; render(); }
   else if (action === "close-menu") { ui.mobileMenu = false; render(); }
   else if (action === "close-dialog") document.getElementById("app-dialog").close();
+  else if (action === "dialog-filter") { ui.dialogFilter = value; ui.mobileConversationOpen = false; render(); }
+  else if (action === "select-conversation") {
+    const conversation = data.conversations.find(item => item.id === id);
+    if (conversation) { ui.activeConversationId = id; ui.mobileConversationOpen = true; conversation.unread = false; saveData(); render(); document.getElementById("dialog-messages")?.scrollTo({ top: 99999 }); }
+  }
+  else if (action === "back-to-dialogs") { ui.mobileConversationOpen = false; render(); }
+  else if (action === "claim-conversation") setConversationStatus(id, "operator", "Диалог взят сотрудником", "Диалог взят сотрудником в демо.");
+  else if (action === "return-conversation-to-ai") setConversationStatus(id, "ai", "Диалог возвращён ИИ-администратору", "Демо-диалог возвращён ИИ.");
+  else if (action === "complete-conversation") setConversationStatus(id, "done", "Диалог завершён", "Демо-диалог завершён.");
+  else if (action === "reopen-conversation") setConversationStatus(id, "operator", "Диалог возобновлён сотрудником", "Демо-диалог возобновлён.");
   else if (action === "demo-request") addDemoRequest();
   else if (action === "request-filter") { ui.requestFilter = value; render(); }
   else if (action === "edit-request") editRequest(id);
