@@ -1,5 +1,4 @@
 const STORE_KEY = "differentwheels-admin-demo-v1";
-const BOT_USERNAME = "Autotehcenter_Bot";
 
 const initialServices = [
   ["Замена масла в двигателе автомобиля", 350, "ТО и жидкости"],
@@ -190,12 +189,12 @@ function overviewPage() {
           </div><div class="inline-warning">В одной из публикаций указан ежедневный график. Часы в источниках расходятся — перед визитом их нужно уточнить.</div></div>
         </section>
         <section class="surface">
-          <div class="surface-header"><div><h2>Канал связи</h2><p>Панель отдельно от Telegram.</p></div></div>
+          <div class="surface-header"><div><h2>Канал связи</h2><p>Открытая демо-панель мастерской.</p></div></div>
           <div class="surface-body"><div class="facts-list">
-            <div class="fact-row"><span class="fact-label">Бот</span><span class="fact-value">@${esc(BOT_USERNAME)}</span></div>
+            <div class="fact-row"><span class="fact-label">Telegram</span><span class="fact-value">Username бота не указан в материалах</span></div>
             <div class="fact-row"><span class="fact-label">Режим панели</span><span class="fact-value">Публичная демонстрация</span></div>
             <div class="fact-row"><span class="fact-label">Хранение</span><span class="fact-value">Только этот браузер</span></div>
-          </div><div class="form-actions"><a class="button button-secondary button-small" href="https://t.me/${BOT_USERNAME}" target="_blank" rel="noreferrer">Открыть Telegram</a></div></div>
+          </div><div class="form-actions"><a class="button button-secondary button-small" href="https://vk.ru/differentwheels" target="_blank" rel="noreferrer">Открыть сообщество VK</a></div></div>
         </section>
       </div>
     </div>`;
