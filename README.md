@@ -16,4 +16,4 @@
 
 ## Публикация
 
-GitHub Actions публикует содержимое репозитория в GitHub Pages после push в `main`.
+GitHub Pages публикует корень ветки `main` после каждого push.
